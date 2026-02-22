@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Actividad 8 - Tablero CONEVAL (2008-2018)</title>
+
+  <!-- Google Charts Loader -->
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f6f7fb;
+      color: #1f2937;
+    }
+    header{
+      background: white;
+      padding: 18px 20px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    header h1{
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    header p{
+      margin: 6px 0 0;
+      color: #6b7280;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .container{
+      padding: 18px 20px 28px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .grid{
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+    .card{
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 12px 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .card h2{
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .note{
+      margin-top: 12px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    /* Layout responsivo */
+    .span-12{ grid-column: span 12; }
+    .span-6{ grid-column: span 6; }
+    .span-4{ grid-column: span 4; }
+
+    @media (max-width: 960px){
+      .span-6, .span-4{ grid-column: span 12; }
+    }
+
+    /* Alto de cada gráfica */
+    .chart{
+      width: 100%;
+      height: 340px;
+    }
+    .chart.small{
+      height: 300px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Actividad 8 — Tablero de visualización (CONEVAL 2008–2018)</h1>
+    <p>
+      Tablero con 5 gráficos (línea, columnas, barras comparativas, circular y barras horizontales)
+      usando Google Charts, basado en el comunicado de CONEVAL sobre la medición de pobreza.
+    </p>
+  </header>
+
+  <div class="container">
+    <div class="grid">
+
+      <div class="card span-12">
+        <h2>1) Evolución del porcentaje de pobreza (2008–2018)</h2>
+        <div id="chart_pobreza_linea" class="chart"></div>
+      </div>
+
+      <div class="card span-6">
+        <h2>2) Pobreza extrema (% población)</h2>
+        <div id="chart_extrema_columnas" class="chart small"></div>
+      </div>
+
+      <div class="card span-6">
+        <h2>3) Pobreza 2018 por zona (rural vs urbana)</h2>
+        <div id="chart_rural_urbana_pie" class="chart small"></div>
+      </div>
+
+      <div class="card span-12">
+        <h2>4) Carencias sociales seleccionadas (2008 vs 2018)</h2>
+        <div id="chart_carencias_barras" class="chart"></div>
+      </div>
+
+      <div class="card span-12">
+        <h2>5) Estados con mayor porcentaje de pobreza en 2018</h2>
+        <div id="chart_estados_barh" class="chart"></div>
+      </div>
+
+    </div>
+
+    <div class="note">
+      Fuente: CONEVAL (2019), Comunicado “10 años de medición de pobreza en México, avances y retos en política social”.<br/>
+      Datos capturados del comunicado 2008–2018.
+    </div>
+  </div>
+
+  <script>
+    // Cargar librerías necesarias
+    google.charts.load('current', {packages: ['corechart', 'bar']});
+    google.charts.setOnLoadCallback(drawAllCharts);
+
+    function drawAllCharts(){
+      drawPobrezaLinea();
+      drawExtremaColumnas();
+      drawRuralUrbanaPie();
+      drawCarenciasBarras();
+      drawEstadosBarH();
+      window.addEventListener('resize', redrawAll);
+    }
+
+    function redrawAll(){
+      // Redibuja al cambiar tamaño de pantalla (sin recargar)
+      drawPobrezaLinea();
+      drawExtremaColumnas();
+      drawRuralUrbanaPie();
+      drawCarenciasBarras();
+      drawEstadosBarH();
+    }
+
+    // 1) Línea: % pobreza 2008-2018
+    function drawPobrezaLinea(){
+      const data = google.visualization.arrayToDataTable([
+        ['Año', '% Pobreza'],
+        ['2008', 44.4],
+        ['2010', 46.1],
+        ['2012', 45.5],
+        ['2014', 46.2],
+        ['2016', 43.6],
+        ['2018', 41.9]
+      ]);
+
+      const options = {
+        title: 'Porcentaje de población en situación de pobreza (2008–2018)',
+        legend: { position: 'bottom' },
+        curveType: 'function',
+        height: 340,
+        chartArea: {left: 55, top: 55, width: '85%', height: '65%'},
+        vAxis: { title: 'Porcentaje (%)' },
+        hAxis: { title: 'Año' }
+      };
+
+      const chart = new google.visualization.LineChart(document.getElementById('chart_pobreza_linea'));
+      chart.draw(data, options);
+    }
+
+    // 2) Columnas: % pobreza extrema
+    function drawExtremaColumnas(){
+      const data = google.visualization.arrayToDataTable([
+        ['Año', '% Pobreza extrema'],
+        ['2008', 11.0],
+        ['2010', 11.3],
+        ['2012', 9.8],
+        ['2014', 9.5],
+        ['2016', 7.6],
+        ['2018', 7.4]
+      ]);
+
+      const options = {
+        title: 'Pobreza extrema (% población)',
+        legend: { position: 'none' },
+        height: 300,
+        chartArea: {left: 55, top: 55, width: '80%', height: '60%'},
+        vAxis: { title: 'Porcentaje (%)' },
+        hAxis: { title: 'Año' }
+      };
+
+      const chart = new google.visualization.ColumnChart(document.getElementById('chart_extrema_columnas'));
+      chart.draw(data, options);
+    }
+
+    // 3) Pie: pobreza rural vs urbana (2018)
+    function drawRuralUrbanaPie(){
+      const data = google.visualization.arrayToDataTable([
+        ['Zona', '% Pobreza 2018'],
+        ['Rural (55.3%)', 55.3],
+        ['Urbana (37.6%)', 37.6]
+      ]);
+
+      const options = {
+        title: 'Pobreza en 2018: Rural vs Urbana',
+        height: 300,
+        chartArea: {left: 10, top: 55, width: '95%', height: '70%'},
+        pieHole: 0.35,
+        legend: { position: 'right' }
+      };
+
+      const chart = new google.visualization.PieChart(document.getElementById('chart_rural_urbana_pie'));
+      chart.draw(data, options);
+    }
+
+    // 4) Barras comparativas: carencias 2008 vs 2018
+    function drawCarenciasBarras(){
+      const data = google.visualization.arrayToDataTable([
+        ['Indicador', '2008', '2018'],
+        ['Rezago educativo', 21.9, 16.9],
+        ['Acceso a servicios de salud', 38.4, 16.2],
+        ['Acceso a seguridad social', 65.0, 57.3],
+        ['Calidad y espacios vivienda', 17.7, 11.1]
+      ]);
+
+      const options = {
+        title: 'Carencias sociales: comparación 2008 vs 2018',
+        height: 340,
+        chartArea: {left: 190, top: 55, width: '70%', height: '65%'},
+        bars: 'horizontal',
+        legend: { position: 'bottom' },
+        hAxis: { title: 'Porcentaje (%)' }
+      };
+
+      const chart = new google.charts.Bar(document.getElementById('chart_carencias_barras'));
+      chart.draw(data, google.charts.Bar.convertOptions(options));
+    }
+
+    // 5) Barras horizontales: estados con mayor pobreza 2018
+    function drawEstadosBarH(){
+      const data = google.visualization.arrayToDataTable([
+        ['Entidad', '% Pobreza 2018'],
+        ['Chiapas', 76.4],
+        ['Guerrero', 66.5],
+        ['Oaxaca', 66.4],
+        ['Veracruz', 61.8]
+      ]);
+
+      const options = {
+        title: 'Entidades con mayor porcentaje de pobreza en 2018',
+        height: 340,
+        chartArea: {left: 110, top: 55, width: '78%', height: '65%'},
+        legend: { position: 'none' },
+        hAxis: { title: 'Porcentaje (%)', viewWindow: {min: 0, max: 85} }
+      };
+
+      const chart = new google.visualization.BarChart(document.getElementById('chart_estados_barh'));
+      chart.draw(data, options);
+    }
+  </script>
+</body>
+</html>
